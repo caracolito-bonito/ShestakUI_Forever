@@ -883,14 +883,16 @@ T.CreateAuraWatch = function(self)
 			local auras = self:CreateAurasElement()
 			auras.size = 7 * C.raidframe.icon_multiplier
 			auras:SetPoint(spell[2], 0, 0)
-			auras.showCount = true
+			-- Optional seventh field overrides stack-count display for this indicator.
+			auras.showCount = spell[7] ~= false
 			auras.disableMouse = true
 
 			auras.point = spell[2]
 			auras.color = spell[3]
 			auras.showBuffTimer = spell[6]
 
-			if not C.aura.show_timer and not auras.showBuffTimer then
+			-- An explicit false disables the timer/spiral even with global timers on.
+			if auras.showBuffTimer == false or (not C.aura.show_timer and not auras.showBuffTimer) then
 				auras.disableCooldown = true
 			end
 
