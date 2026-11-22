@@ -828,28 +828,31 @@ local CountOffSets = {
 }
 
 T.CreateRaidBuffIcon = function(element, button)
-	T.SkinCooldown(button.Cooldown, "aura")
-
-	-- TODO: add yellow color below 5 second? (1, 1, 0.2)
-	button.Cooldown:SetCountdownMillisecondsThreshold(0)
-	local showTimer = element.showBuffTimer
-	if showTimer == nil then showTimer = C.raidframe.plugins_buffs_timer end
-	button.Cooldown:SetHideCountdownNumbers(not showTimer)
+	-- oUF omits Cooldown/Count when this indicator disables those widgets.
+	if button.Cooldown then
+		T.SkinCooldown(button.Cooldown, "aura")
+		button.Cooldown:SetCountdownMillisecondsThreshold(0)
+		local showTimer = element.showBuffTimer
+		if showTimer == nil then showTimer = C.raidframe.plugins_buffs_timer end
+		button.Cooldown:SetHideCountdownNumbers(not showTimer)
+	end
 
 	button:CreateBorder(nil, true)
 	button.oborder:SetOutside(button.Icon, 1, 1)
 
 	button.Icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
 
-	if element.point then
-		local point, anchorPoint, x, y = unpack(CountOffSets[element.point])
-		button.Count:SetPoint(point, button, anchorPoint, x, y)
-	else
-		button.Count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 4, -1)
-		button.Count:SetJustifyH("RIGHT")
+	if button.Count then
+		if element.point then
+			local point, anchorPoint, x, y = unpack(CountOffSets[element.point])
+			button.Count:SetPoint(point, button, anchorPoint, x, y)
+		else
+			button.Count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 4, -1)
+			button.Count:SetJustifyH("RIGHT")
+		end
+		button.Count:SetFont(C.font.unit_frames_font, C.font.unit_frames_font_size, C.font.unit_frames_font_style)
+		button.Count:SetShadowOffset(C.font.auras_font_shadow and 1 or 0, C.font.auras_font_shadow and -1 or 0)
 	end
-	button.Count:SetFont(C.font.unit_frames_font, C.font.unit_frames_font_size, C.font.unit_frames_font_style)
-	button.Count:SetShadowOffset(C.font.auras_font_shadow and 1 or 0, C.font.auras_font_shadow and -1 or 0)
 
 	if element.color then
 		local tex = button:CreateTexture(nil, "OVERLAY")
@@ -858,7 +861,7 @@ T.CreateRaidBuffIcon = function(element, button)
 		tex:SetVertexColor(unpack(element.color))
 	end
 
-	if C.aura.show_spiral then
+	if button.Cooldown and C.aura.show_spiral then
 		button.Cooldown:SetReverse(true)
 	end
 end
