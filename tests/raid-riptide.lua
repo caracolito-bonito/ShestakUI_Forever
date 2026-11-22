@@ -7,11 +7,15 @@ function methods:SetCountdownMillisecondsThreshold(value) self.threshold = value
 function methods:SetHideCountdownNumbers(value) self.hideNumbers = value end
 function methods:SetReverse(value) self.reverse = value end
 function methods:CreateBorder() self.oborder = object() end
-function methods:CreateTexture() self.square = object(); return self.square end
+function methods:CreateTexture(_, layer) self.square = object(); self.square.layer = layer; return self.square end
+function methods:CreateFontString() return object() end
+function methods:SetTexture(texture) self.texture = texture end
 function methods:SetVertexColor(...) self.color = {...} end
 function methods:SetSize() end
-for _, name in ipairs({"SetOutside", "SetTexCoord", "SetFont", "SetShadowOffset", "SetAllPoints", "SetTexture", "SetJustifyH"}) do methods[name] = function() end end
-local T = {class = "SHAMAN", SkinCooldown = function() end}
+function methods:GetFrameLevel() return 1 end
+function methods:SetFrameLevel() end
+for _, name in ipairs({"SetOutside", "SetTexCoord", "SetFont", "SetShadowOffset", "SetAllPoints", "SetJustifyH", "EnableMouse", "SetTooltipAnchorPoint", "SetHideTooltipInCombat", "SetDurationCooldown", "SetIcon", "SetApplicationCount"}) do methods[name] = function() end end
+local T = {class = "SHAMAN", SkinCooldown = function(cooldown) assert(cooldown, "never style an absent cooldown") end}
 local C = {
 	raidframe = {plugins_buffs = true, plugins_debuffs = false, icon_multiplier = 1, plugins_buffs_timer = false},
 	aura = {show_timer = false, show_spiral = true},
@@ -42,10 +46,19 @@ local function find(list, id)
 		if auras.options.candidateFilters.includeSpellIDs[id] then return auras end
 	end
 end
+-- Use oUF's real widget factory: disabled Cooldown/Count are absent, not dummy objects.
+local auraFile = assert(io.open("ShestakUI/Libs/oUF/Elements/Auras.lua"))
+local auraSource = auraFile:read("*a")
+auraFile:close()
+local createDefinition = assert(auraSource:match("(local function CreateButton.-)\nlocal elementMixin"))
+local createButton = assert(loadstring(createDefinition.."\nreturn CreateButton"))()
+function CreateFrame(kind)
+	assert(kind == "Cooldown" or kind == "Frame")
+	return object()
+end
 local function render(auras)
 	local button = object()
-	button.Cooldown, button.Count, button.Icon = object(), object(), object()
-	auras.PostCreateButton(auras, button)
+	createButton(auras, auras.options, button)
 	return button
 end
 local shaman = indicators("SHAMAN")
@@ -60,7 +73,7 @@ assert(button.Cooldown.hideNumbers == false and button.Cooldown.threshold == 0)
 assert(button.Cooldown.reverse == true)
 local fortitude = assert(find(shaman, 16177))
 assert(fortitude.point == "TOPLEFT", "do not overlap the existing upper-left indicator")
-assert(fortitude.disableCooldown and render(fortitude).Cooldown.hideNumbers, "other buffs keep existing timer settings")
+assert(fortitude.disableCooldown and render(fortitude).Cooldown == nil, "other buffs keep existing timer settings")
 local druid = indicators("DRUID")
 local rejuvenation = assert(find(druid, 774))
 assert(rejuvenation.point == "TOPRIGHT" and rejuvenation.filter == "HELPFUL|PLAYER")
@@ -75,7 +88,11 @@ assert(wildGrowth.filter == "HELPFUL|PLAYER", "track only the player's Wild Grow
 assert(wildGrowth.showCount == false and wildGrowth.disableCooldown)
 local wildButton = render(wildGrowth)
 assert(wildButton.square.color[1] == 1 and wildButton.square.color[2] == 1 and wildButton.square.color[3] == 0)
-assert(wildButton.Cooldown.hideNumbers)
+assert(wildButton.Cooldown == nil and wildButton.Count == nil, "square-only indicator creates neither widget")
+assert(wildButton.square.layer == "OVERLAY" and wildButton.square.texture == C.media.blank)
+local regrowthButton = render(regrowth)
+assert(regrowthButton.square.layer == wildButton.square.layer and regrowthButton.square.texture == wildButton.square.texture)
+assert(regrowthButton.square.color[2] == 0.8 and wildGrowth.size == regrowth.size, "same colored-square renderer as Regrowth")
 assert(not find(shaman, 408120), "Wild Growth must remain druid-only")
 C.aura.show_timer = true
 C.raidframe.plugins_buffs_timer = true
@@ -83,6 +100,7 @@ local druidWithTimers = assert(find(indicators("DRUID"), 774))
 assert(not druidWithTimers.disableCooldown and not render(druidWithTimers).Cooldown.hideNumbers)
 local wildWithTimers = assert(find(indicators("DRUID"), 408120))
 assert(wildWithTimers.disableCooldown and wildWithTimers.showCount == false)
-assert(render(wildWithTimers).Cooldown.hideNumbers, "Wild Growth stays square-only even with global timers enabled")
+local wildWithTimersButton = render(wildWithTimers)
+assert(wildWithTimersButton.Cooldown == nil and wildWithTimersButton.Count == nil and wildWithTimersButton.square.color[1] == 1, "Wild Growth stays square-only even with global timers enabled")
 assert(riptide.showCount == true and regrowth.showCount == true and rejuvenation.showCount == true)
 print("Raid Riptide and square-only Wild Growth indicator tests passed")
