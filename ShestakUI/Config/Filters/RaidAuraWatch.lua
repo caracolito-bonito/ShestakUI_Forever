@@ -11,7 +11,7 @@ if C.raidframe.plugins_buffs then
 			{774, "TOPRIGHT", {0.8, 0.4, 0.8}, nil, {1058, 1430, 2090, 2091, 3627, 8910, 9839, 9840, 9841, 25299}},		-- Rejuvenation
 			{8936, "BOTTOMLEFT", {0.2, 0.8, 0.2}, nil, {8938, 8939, 8940, 8941, 9750, 9856, 9857, 9858}},				-- Regrowth
 			-- {408124, "TOPLEFT", {0.4, 0.8, 0.2}},				-- Lifebloom [Season of Discovery]
-			-- {408120, "BOTTOMRIGHT", {0.8, 0.4, 0}},				-- Wild Growth [Season of Discovery]
+			{408120, "TOPLEFT", {1, 1, 0}, nil, nil, false, false}, -- Wild Growth [Forever], no timer/count
 			-- {428713, "LEFT", {0.45, 0.3, 0.2}, true},			-- Barkskin [Season of Discovery]
 		},
 		PALADIN = {
