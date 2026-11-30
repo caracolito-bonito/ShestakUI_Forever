@@ -568,7 +568,13 @@ local function castColor(unit)
 	local r, g, b
 	if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) or unit == "pet" or unit == "vehicle" then
 		local _, class = UnitClass(unit)
-		local color = T.oUF_colors.class[class]
+		local color
+		if issecretvalue(class) then
+			-- class token is secret, but C_ClassColor still provides the color
+			color = C_ClassColor.GetClassColor(class)
+		else
+			color = T.oUF_colors.class[class]
+		end
 		if color then
 			r, g, b = color:GetRGB()
 		end
@@ -902,6 +908,7 @@ T.CreateAuraWatch = function(self)
 			auras.PostCreateButton = T.CreateRaidBuffIcon
 
 			local filter = spell[4] and "HELPFUL" or "HELPFUL|PLAYER"
+			if spell[1] == 6788 then filter = "HARMFUL" end
 
 			local list = {}
 			if spell[5] then
