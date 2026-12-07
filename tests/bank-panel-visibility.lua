@@ -59,4 +59,27 @@ assert(panel.showCount == 6 and reads == 7)
 panel:Hide()
 panel:SetBankType(nil)
 assert(not panel:IsShown(), "do not invent a bank type or open an uninitialized panel")
-print("Bank panel visibility tests passed")
+-- Keep the precise SetBankType guard compatible with upstream 1.2.2's
+-- earlier RefreshTabVisibility hook, without duplicate Show calls.
+local file = assert(io.open("ShestakUI/Modules/Blizzard/Bags.lua"))
+local source = file:read("*a")
+file:close()
+local upstreamHook = assert(source:match("\tif BankPanel and BankFrame.RefreshTabVisibility then.-\n\tend"))
+panel = setup(true)
+BankPanel = panel
+function BankFrame:RefreshTabVisibility() end
+assert(loadstring(upstreamHook))()
+assert(hooks == 2)
+BankFrame:SetTab(1)
+for i = 1, 3 do
+	panel:Hide()
+	BankFrame:RefreshTabVisibility()
+	BankFrame:SetTab(2)
+	assert(panel:IsShown() and BankFrame:GetActiveBankType() == Enum.BankType.Account)
+	panel:Hide()
+	BankFrame:RefreshTabVisibility()
+	BankFrame:SetTab(1)
+	assert(panel:IsShown() and BankFrame:GetActiveBankType() == Enum.BankType.Character)
+end
+assert(panel.showCount == 6 and reads == 7)
+print("Bank panel visibility and upstream reopen-hook compatibility tests passed")
