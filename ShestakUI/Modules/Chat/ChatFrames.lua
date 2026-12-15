@@ -4,19 +4,25 @@ if C.chat.enable ~= true then return end
 ----------------------------------------------------------------------------------------
 --	Style chat frame(by Tukz and p3lim)
 ----------------------------------------------------------------------------------------
-local origs = {}
-
 local function Strip(info, name)
 	return string.format("|Hplayer:%s|h[%s]|h", info, name:gsub("%-[^|]+", ""))
 end
 
 -- Function to rename channel and other stuff
-local function AddMessage(self, text, ...)
-	if type(text) == "string" and canaccessvalue(text) then
-		text = text:gsub("|h%[(%d+)%. .-%]|h", "|h[%1]|h")
-		text = text:gsub("|Hplayer:(.-)|h%[(.-)%]|h", Strip)
+-- Applied to the lines on screen after Blizzard draws them, instead of replacing AddMessage.
+-- A replaced AddMessage taints every Blizzard call to it, e.g. the battleground join/leave
+-- summary, which then errors and repeats every frame (issue #8).
+local function ShortenVisibleLines(self)
+	for _, line in ipairs(self.visibleLines) do
+		local text = line:GetText()
+		if type(text) == "string" and canaccessvalue(text) then
+			local short = text:gsub("|h%[(%d+)%. .-%]|h", "|h[%1]|h")
+			short = short:gsub("|Hplayer:(.-)|h%[(.-)%]|h", Strip)
+			if short ~= text then
+				line:SetText(short)
+			end
+		end
 	end
-	return origs[self](self, text, ...)
 end
 
 -- Global strings
@@ -178,8 +184,7 @@ local function SetChatStyle(frame)
 	end
 
 	if _G[chat] ~= _G["ChatFrame2"] then
-		origs[_G[chat]] = _G[chat].AddMessage
-		_G[chat].AddMessage = AddMessage
+		hooksecurefunc(_G[chat], "RefreshDisplay", ShortenVisibleLines)
 		-- Custom timestamps color
 		local color = C.chat.custom_time_color and T.RGBToHex(unpack(C.chat.time_color)) or ""
 		_G.TIMESTAMP_FORMAT_HHMM = color.."[%I:%M]|r "
@@ -207,18 +212,15 @@ local function SetupChat()
 	else
 		var = 0
 	end
-	ChatTypeInfo.SAY.sticky = var
-	ChatTypeInfo.PARTY.sticky = var
-	ChatTypeInfo.PARTY_LEADER.sticky = var
-	ChatTypeInfo.GUILD.sticky = var
-	ChatTypeInfo.OFFICER.sticky = var
-	ChatTypeInfo.RAID.sticky = var
-	ChatTypeInfo.RAID_WARNING.sticky = var
-	ChatTypeInfo.INSTANCE_CHAT.sticky = var
-	ChatTypeInfo.INSTANCE_CHAT_LEADER.sticky = var
-	ChatTypeInfo.WHISPER.sticky = var
-	ChatTypeInfo.BN_WHISPER.sticky = var
-	ChatTypeInfo.CHANNEL.sticky = var
+	-- Only write where the value differs: Blizzard reads ChatTypeInfo[type].sticky after every send from the chat box,
+	-- so each slot written here taints the send and a protected command typed next (/ginvite) is blocked (issue #18)
+	for _, chatType in ipairs({"SAY", "PARTY", "PARTY_LEADER", "GUILD", "OFFICER", "RAID", "RAID_WARNING",
+		"INSTANCE_CHAT", "INSTANCE_CHAT_LEADER", "WHISPER", "BN_WHISPER", "CHANNEL"}) do
+		local info = ChatTypeInfo[chatType]
+		if info.sticky ~= var then
+			info.sticky = var
+		end
+	end
 end
 
 local function SetupChatPosAndFont()
