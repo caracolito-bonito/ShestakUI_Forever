@@ -861,10 +861,31 @@ T.CreateRaidBuffIcon = function(element, button)
 	end
 
 	if element.color then
-		local tex = button:CreateTexture(nil, "OVERLAY")
-		tex:SetAllPoints(button)
-		tex:SetTexture(C.media.blank)
-		tex:SetVertexColor(unpack(element.color))
+		if element.durationFill then
+			-- Let the native aura button drive remaining time, including secret durations.
+			-- No Lua timing reads, OnUpdate polling or secret-value arithmetic.
+			button.Icon:SetAlpha(0)
+			local fill = CreateFrame("StatusBar", nil, button)
+			fill:SetAllPoints(button.Icon)
+			fill:EnableMouse(false)
+			fill:SetOrientation("VERTICAL")
+			fill:SetFillStyle(Enum.StatusBarFillStyle.StandardNoRangeFill)
+			fill:SetStatusBarTexture(C.media.blank)
+			fill:SetStatusBarColor(unpack(element.color))
+			local background = fill:CreateTexture(nil, "BACKGROUND")
+			background:SetAllPoints(fill)
+			background:SetColorTexture(0, 0, 0, 0.65)
+			button.DurationFill = fill
+			button:SetDurationBar(fill, {
+				interpolation = Enum.StatusBarInterpolation.Immediate,
+				direction = Enum.StatusBarTimerDirection.RemainingTime,
+			})
+		else
+			local tex = button:CreateTexture(nil, "OVERLAY")
+			tex:SetAllPoints(button)
+			tex:SetTexture(C.media.blank)
+			tex:SetVertexColor(unpack(element.color))
+		end
 	end
 
 	if button.Cooldown and C.aura.show_spiral then
@@ -899,6 +920,8 @@ T.CreateAuraWatch = function(self)
 			auras.point = spell[2]
 			auras.color = spell[3]
 			auras.showBuffTimer = spell[6]
+			-- Optional eighth field enables a native remaining-duration fill.
+			auras.durationFill = spell[8] == true
 
 			-- An explicit false disables the timer/spiral even with global timers on.
 			if auras.showBuffTimer == false or (not C.aura.show_timer and not auras.showBuffTimer) then
