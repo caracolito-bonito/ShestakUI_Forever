@@ -12,6 +12,22 @@ function methods:CreateFontString() return object() end
 function methods:SetTexture(texture) self.texture = texture end
 function methods:SetVertexColor(...) self.color = {...} end
 function methods:SetSize() end
+function methods:SetAlpha(alpha) self.alpha = alpha end
+function methods:SetOrientation(orientation) self.orientation = orientation end
+function methods:SetFillStyle(style) self.fillStyle = style end
+function methods:SetStatusBarTexture(texture) self.barTexture = texture end
+function methods:SetStatusBarColor(...) self.barColor = {...} end
+function methods:SetColorTexture(...) self.colorTexture = {...} end
+function methods:SetDurationBar(bar, options)
+	assert(not self.durationBinding, "bind once; native updates must handle ticks/refreshes")
+	self.durationBinding = {bar = bar, options = options}
+end
+function methods:SetScript() error("duration fills must not poll in Lua") end
+Enum = {
+	StatusBarFillStyle = {StandardNoRangeFill = 1},
+	StatusBarInterpolation = {Immediate = 0},
+	StatusBarTimerDirection = {RemainingTime = 1},
+}
 function methods:GetFrameLevel() return 1 end
 function methods:SetFrameLevel() end
 for _, name in ipairs({"SetOutside", "SetTexCoord", "SetFont", "SetShadowOffset", "SetAllPoints", "SetJustifyH", "EnableMouse", "SetTooltipAnchorPoint", "SetHideTooltipInCombat", "SetDurationCooldown", "SetIcon", "SetApplicationCount"}) do methods[name] = function() end end
@@ -52,9 +68,11 @@ local auraSource = auraFile:read("*a")
 auraFile:close()
 local createDefinition = assert(auraSource:match("(local function CreateButton.-)\nlocal elementMixin"))
 local createButton = assert(loadstring(createDefinition.."\nreturn CreateButton"))()
-function CreateFrame(kind)
-	assert(kind == "Cooldown" or kind == "Frame")
-	return object()
+function CreateFrame(kind, _, parent)
+	assert(kind == "Cooldown" or kind == "Frame" or kind == "StatusBar")
+	local frame = object()
+	frame.parent, frame.kind = parent, kind
+	return frame
 end
 local function render(auras)
 	local button = object()
@@ -94,22 +112,39 @@ assert(wildButton.square.color[1] == 1 and wildButton.square.color[2] == 1 and w
 assert(wildButton.Cooldown == nil and wildButton.Count == nil, "square-only indicator creates neither widget")
 assert(wildButton.square.layer == "OVERLAY" and wildButton.square.texture == C.media.blank)
 local regrowthButton = render(regrowth)
-assert(regrowthButton.square.layer == wildButton.square.layer and regrowthButton.square.texture == wildButton.square.texture)
-assert(regrowthButton.square.color[2] == 0.8 and wildGrowth.size == regrowth.size, "same colored-square renderer as Regrowth")
+local function checkFill(element, rendered)
+	local fill = assert(rendered.DurationFill)
+	assert(element.durationFill and element.disableCooldown and not element.showCount)
+	assert(rendered.Cooldown == nil and rendered.Count == nil and rendered.Icon.alpha == 0)
+	assert(fill.kind == "StatusBar" and fill.parent == rendered)
+	assert(fill.orientation == "VERTICAL" and fill.fillStyle == Enum.StatusBarFillStyle.StandardNoRangeFill)
+	assert(fill.barTexture == C.media.blank)
+	for i = 1, 3 do assert(fill.barColor[i] == element.color[i]) end
+	assert(rendered.durationBinding.bar == fill)
+	assert(rendered.durationBinding.options.direction == Enum.StatusBarTimerDirection.RemainingTime)
+	assert(rendered.durationBinding.options.interpolation == Enum.StatusBarInterpolation.Immediate)
+end
+checkFill(regrowth, regrowthButton)
+checkFill(rejuvenation, render(rejuvenation))
+assert(regrowth.options.candidateFilters.includeSpellIDs[9858], "preserve Regrowth ranks")
+assert(wildGrowth.size == regrowth.size and not wildGrowth.durationFill and wildButton.DurationFill == nil)
 assert(not find(shaman, 408120), "Wild Growth must remain druid-only")
 C.aura.show_timer = true
 C.raidframe.plugins_buffs_timer = true
 local druidWithTimers = assert(find(indicators("DRUID"), 774))
-assert(not druidWithTimers.disableCooldown and not render(druidWithTimers).Cooldown.hideNumbers)
+checkFill(druidWithTimers, render(druidWithTimers))
+local regrowthWithTimers = assert(find(indicators("DRUID"), 8936))
+checkFill(regrowthWithTimers, render(regrowthWithTimers))
 local wildWithTimers = assert(find(indicators("DRUID"), 408120))
 assert(wildWithTimers.disableCooldown and wildWithTimers.showCount == false)
 assert(wildWithTimers.options.candidateFilters.includeSpellIDs[1238214] and wildWithTimers.options.candidateFilters.includeSpellIDs[1238215])
 local wildWithTimersButton = render(wildWithTimers)
 assert(wildWithTimersButton.Cooldown == nil and wildWithTimersButton.Count == nil and wildWithTimersButton.square.color[1] == 1, "Wild Growth stays square-only even with global timers enabled")
-assert(riptide.showCount == true and regrowth.showCount == true and rejuvenation.showCount == true)
+assert(riptide.showCount == true and not riptide.durationFill and button.DurationFill == nil)
+assert(wildWithTimersButton.DurationFill == nil and not wildWithTimers.durationFill)
 local priest = indicators("PRIEST")
 assert(assert(find(priest, 6788)).filter == "HARMFUL", "Weakened Soul must use the upstream debuff filter")
 local mending = assert(find(priest, 401877))
 assert(mending.point == "BOTTOMRIGHT" and mending.filter == "HELPFUL|PLAYER")
 assert(mending.options.candidateFilters.includeSpellIDs[1240848] and mending.options.candidateFilters.includeSpellIDs[1240849])
-print("Raid Riptide, square-only Wild Growth and upstream priest indicator tests passed")
+print("Native druid HoT duration fills, static Wild Growth ranks and unchanged shaman/priest indicators tests passed")
