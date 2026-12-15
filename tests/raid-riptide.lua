@@ -13,24 +13,20 @@ function methods:SetTexture(texture) self.texture = texture end
 function methods:SetVertexColor(...) self.color = {...} end
 function methods:SetSize() end
 function methods:SetAlpha(alpha) self.alpha = alpha end
-function methods:SetOrientation(orientation) self.orientation = orientation end
-function methods:SetFillStyle(style) self.fillStyle = style end
-function methods:SetStatusBarTexture(texture) self.barTexture = texture end
-function methods:SetStatusBarColor(...) self.barColor = {...} end
+function methods:SetSwipeTexture(texture) self.swipeTexture = texture end
+function methods:SetSwipeColor(...) self.swipeColor = {...} end
+function methods:SetDrawSwipe(value) self.drawSwipe = value end
+function methods:SetDrawEdge(value) self.drawEdge = value end
+function methods:SetDrawBling(value) self.drawBling = value end
 function methods:SetColorTexture(...) self.colorTexture = {...} end
-function methods:SetDurationBar(bar, options)
+function methods:SetDurationCooldown(cooldown)
 	assert(not self.durationBinding, "bind once; native updates must handle ticks/refreshes")
-	self.durationBinding = {bar = bar, options = options}
+	self.durationBinding = cooldown
 end
 function methods:SetScript() error("duration fills must not poll in Lua") end
-Enum = {
-	StatusBarFillStyle = {StandardNoRangeFill = 1},
-	StatusBarInterpolation = {Immediate = 0},
-	StatusBarTimerDirection = {RemainingTime = 1},
-}
 function methods:GetFrameLevel() return 1 end
 function methods:SetFrameLevel() end
-for _, name in ipairs({"SetOutside", "SetTexCoord", "SetFont", "SetShadowOffset", "SetAllPoints", "SetJustifyH", "EnableMouse", "SetTooltipAnchorPoint", "SetHideTooltipInCombat", "SetDurationCooldown", "SetIcon", "SetApplicationCount"}) do methods[name] = function() end end
+for _, name in ipairs({"SetOutside", "SetTexCoord", "SetFont", "SetShadowOffset", "SetAllPoints", "SetJustifyH", "EnableMouse", "SetTooltipAnchorPoint", "SetHideTooltipInCombat", "SetIcon", "SetApplicationCount"}) do methods[name] = function() end end
 local T = {class = "SHAMAN", SkinCooldown = function(cooldown) assert(cooldown, "never style an absent cooldown") end}
 local C = {
 	raidframe = {plugins_buffs = true, plugins_debuffs = false, icon_multiplier = 1, plugins_buffs_timer = false},
@@ -69,7 +65,7 @@ auraFile:close()
 local createDefinition = assert(auraSource:match("(local function CreateButton.-)\nlocal elementMixin"))
 local createButton = assert(loadstring(createDefinition.."\nreturn CreateButton"))()
 function CreateFrame(kind, _, parent)
-	assert(kind == "Cooldown" or kind == "Frame" or kind == "StatusBar")
+	assert(kind == "Cooldown" or kind == "Frame", "radial fills must not create StatusBars")
 	local frame = object()
 	frame.parent, frame.kind = parent, kind
 	return frame
@@ -116,13 +112,12 @@ local function checkFill(element, rendered)
 	local fill = assert(rendered.DurationFill)
 	assert(element.durationFill and element.disableCooldown and not element.showCount)
 	assert(rendered.Cooldown == nil and rendered.Count == nil and rendered.Icon.alpha == 0)
-	assert(fill.kind == "StatusBar" and fill.parent == rendered)
-	assert(fill.orientation == "VERTICAL" and fill.fillStyle == Enum.StatusBarFillStyle.StandardNoRangeFill)
-	assert(fill.barTexture == C.media.blank)
-	for i = 1, 3 do assert(fill.barColor[i] == element.color[i]) end
-	assert(rendered.durationBinding.bar == fill)
-	assert(rendered.durationBinding.options.direction == Enum.StatusBarTimerDirection.RemainingTime)
-	assert(rendered.durationBinding.options.interpolation == Enum.StatusBarInterpolation.Immediate)
+	assert(fill.kind == "Cooldown" and fill.parent == rendered)
+	assert(fill.swipeTexture == C.media.blank and fill.drawSwipe and fill.reverse == false)
+	for i = 1, 3 do assert(fill.swipeColor[i] == element.color[i]) end
+	assert(fill.swipeColor[4] == 1)
+	assert(fill.hideNumbers and fill.drawEdge == false and fill.drawBling == false)
+	assert(rendered.durationBinding == fill)
 end
 checkFill(regrowth, regrowthButton)
 checkFill(rejuvenation, render(rejuvenation))
@@ -147,4 +142,4 @@ assert(assert(find(priest, 6788)).filter == "HARMFUL", "Weakened Soul must use t
 local mending = assert(find(priest, 401877))
 assert(mending.point == "BOTTOMRIGHT" and mending.filter == "HELPFUL|PLAYER")
 assert(mending.options.candidateFilters.includeSpellIDs[1240848] and mending.options.candidateFilters.includeSpellIDs[1240849])
-print("Native druid HoT duration fills, static Wild Growth ranks and unchanged shaman/priest indicators tests passed")
+print("Native radial druid HoT duration fills, static Wild Growth ranks and unchanged shaman/priest indicators tests passed")

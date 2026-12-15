@@ -865,21 +865,21 @@ T.CreateRaidBuffIcon = function(element, button)
 			-- Let the native aura button drive remaining time, including secret durations.
 			-- No Lua timing reads, OnUpdate polling or secret-value arithmetic.
 			button.Icon:SetAlpha(0)
-			local fill = CreateFrame("StatusBar", nil, button)
+			local fill = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
 			fill:SetAllPoints(button.Icon)
 			fill:EnableMouse(false)
-			fill:SetOrientation("VERTICAL")
-			fill:SetFillStyle(Enum.StatusBarFillStyle.StandardNoRangeFill)
-			fill:SetStatusBarTexture(C.media.blank)
-			fill:SetStatusBarColor(unpack(element.color))
+			fill:SetSwipeTexture(C.media.blank)
+			fill:SetSwipeColor(element.color[1], element.color[2], element.color[3], 1)
+			fill:SetDrawSwipe(true)
+			fill:SetReverse(false) -- remaining colored area shrinks like a normal cooldown
+			fill:SetDrawEdge(false)
+			fill:SetDrawBling(false)
+			fill:SetHideCountdownNumbers(true)
 			local background = fill:CreateTexture(nil, "BACKGROUND")
 			background:SetAllPoints(fill)
 			background:SetColorTexture(0, 0, 0, 0.65)
 			button.DurationFill = fill
-			button:SetDurationBar(fill, {
-				interpolation = Enum.StatusBarInterpolation.Immediate,
-				direction = Enum.StatusBarTimerDirection.RemainingTime,
-			})
+			button:SetDurationCooldown(fill)
 		else
 			local tex = button:CreateTexture(nil, "OVERLAY")
 			tex:SetAllPoints(button)
