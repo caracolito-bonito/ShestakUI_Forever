@@ -332,6 +332,8 @@ end
 SpellFlyout:HookScript("OnShow", StyleFlyoutButton)
 SpellFlyout.Background:Hide()
 
+-- MultiCast buttons and flyouts are styled by BarTotem.lua in this fork.
+
 if C.actionbar.hotkey == true then
 	local gsub = string.gsub
 	local function UpdateHotkey(self, pass)

@@ -195,11 +195,8 @@ local function AddTargetedBy()
 end
 
 -- Add caster name and spell id line
-if T.newPatch then
-	C_CVar.SetCVar("tooltipShowAuraCasterNames", C.aura.cast_by and 1 or 0)
-	C_CVar.SetCVar("tooltipShowAuraSpellIDs", C.tooltip.spell_id and 1 or 0)
-end
-
+C_CVar.SetCVar("tooltipShowAuraCasterNames", C.aura.cast_by and 1 or 0)
+C_CVar.SetCVar("tooltipShowAuraSpellIDs", C.tooltip.spell_id and 1 or 0)
 ----------------------------------------------------------------------------------------
 --	Unit tooltip styling
 ----------------------------------------------------------------------------------------
@@ -397,7 +394,7 @@ local OnTooltipSetUnit = function(self)
 			if not line or not line:GetText() or UnitIsBattlePetCompanion(unit) then return end
 			local text = line:GetText()
 			if T.NotSecretValue(text) then
-				if level and text:find(LEVEL:lower()) then
+				if level and text:lower():find(LEVEL:lower()) then
 					line:SetFormattedText("|cff%02x%02x%02x%s%s|r %s", levelColor.r * 255, levelColor.g * 255, levelColor.b * 255, level, classification, creatureType or "")
 					local line2 = _G["GameTooltipTextLeft"..i+1]
 					local text2 = line2 and line2:GetText()
