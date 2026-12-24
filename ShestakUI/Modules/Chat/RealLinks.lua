@@ -4,7 +4,6 @@ if C.chat.enable ~= true then return end
 ----------------------------------------------------------------------------------------
 --	Colors links in Battle.net whispers(RealLinks by p3lim)
 ----------------------------------------------------------------------------------------
-local queuedMessages = {}
 local function GetLinkColor(data)
 	local type, arg1, arg2, arg3 = string.split(":", data)
 	if type == "item" then
@@ -12,9 +11,8 @@ local function GetLinkColor(data)
 		if quality then
 			local _, _, _, color = C_Item.GetItemQualityColor(quality)
 			return "|c"..color
-		else
-			return nil, true
 		end
+		-- On a cache miss keep the original link; never replay a chat event.
 	elseif type == "quest" then
 		if arg2 then
 			local color = GetQuestDifficultyColor(arg2)
@@ -58,13 +56,10 @@ local function GetLinkColor(data)
 	end
 end
 
-local function MessageFilter(self, event, message, ...)
+local function MessageFilter(_, _, message, ...)
 	for link, data in gmatch(message, "(|H(.-)|h.-|h)") do
-		local color, queue = GetLinkColor(data)
-		if queue then
-			table.insert(queuedMessages, {self, event, message, ...})
-			return true
-		elseif color then
+		local color = GetLinkColor(data)
+		if color then
 			local matchLink = "|H"..data.."|h.-|h"
 			message = gsub(message, matchLink, color..link.."|r", 1)
 		end
@@ -72,32 +67,6 @@ local function MessageFilter(self, event, message, ...)
 
 	return false, message, ...
 end
-
-local Handler = CreateFrame("Frame")
-Handler:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-Handler:SetScript("OnEvent", function()
-	if #queuedMessages > 0 then
-		for i = 1, #queuedMessages do
-			local data = queuedMessages[i]
-			if data and type(data) == "table" then
-				local frame = data[1]
-				if frame and frame.GetScript then
-					local onEvent = frame:GetScript("OnEvent")
-					if type(onEvent) == "function" then
-						onEvent(unpack(data))
-					end
-				end
-				queuedMessages[i] = nil
-			end
-		end
-
-		for i = #queuedMessages, 1, -1 do
-			if queuedMessages[i] == nil then
-				table.remove(queuedMessages, i)
-			end
-		end
-	end
-end)
 
 ChatFrameUtil.AddMessageEventFilter("CHAT_MSG_BN_WHISPER", MessageFilter)
 ChatFrameUtil.AddMessageEventFilter("CHAT_MSG_BN_WHISPER_INFORM", MessageFilter)
