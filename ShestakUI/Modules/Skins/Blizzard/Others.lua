@@ -3,6 +3,35 @@ local T, C, L = unpack(ShestakUI)
 ----------------------------------------------------------------------------------------
 --	Reskin Blizzard windows(by Tukz and Co)
 ----------------------------------------------------------------------------------------
+-- Paint only render regions: Blizzard owns the Esc menu layout and all click handlers.
+local function SkinEscapeMenu(menu)
+	if not menu or not menu.Border or not menu.buttonPool then return end
+	menu.Border:SetAlpha(0)
+
+	local border = menu:CreateTexture(nil, "BACKGROUND", nil, -2)
+	border:SetAllPoints(menu)
+	border:SetColorTexture(unpack(C.media.border_color))
+
+	local fill = menu:CreateTexture(nil, "BACKGROUND", nil, -1)
+	fill:SetPoint("TOPLEFT", menu, "TOPLEFT", 1, -1)
+	fill:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -1, 1)
+	fill:SetColorTexture(unpack(C.media.backdrop_color))
+
+	-- Blizzard swaps these slices' atlases for hover/pressed/disabled states.
+	local function TintButtons(self)
+		for button in self.buttonPool:EnumerateActive() do
+			if button.Left and button.Center and button.Right then
+				for _, texture in ipairs({button.Left, button.Center, button.Right}) do
+					texture:SetDesaturated(true)
+					texture:SetVertexColor(0.65, 0.65, 0.65)
+				end
+			end
+		end
+	end
+	hooksecurefunc(menu, "InitButtons", TintButtons)
+	TintButtons(menu)
+end
+
 local SkinBlizzUI = CreateFrame("Frame")
 SkinBlizzUI:RegisterEvent("ADDON_LOADED")
 SkinBlizzUI:SetScript("OnEvent", function(_, _, addon)
@@ -22,7 +51,7 @@ SkinBlizzUI:SetScript("OnEvent", function(_, _, addon)
 		end
 
 		-- Blizzard Frame reskin
-		-- Leave the native Esc menu untouched; its callbacks include protected exit actions.
+		SkinEscapeMenu(GameMenuFrame)
 		local bgskins = {
 			"BNToastFrame",
 			"ReadyCheckFrame",
