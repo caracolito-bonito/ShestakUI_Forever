@@ -3453,7 +3453,6 @@ do
 	function SlashCmdList.CONFIG()
 		if not options or not options:IsShown() then
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION)
-			HideUIPanel(GameMenuFrame)
 			options:Show()
 		else
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION)
@@ -3474,49 +3473,5 @@ do
 	SLASH_RESETCONFIG1 = "/resetconfig"
 end
 
-----------------------------------------------------------------------------------------
---	Button in GameMenuButton frame
-----------------------------------------------------------------------------------------
-local function openGUI()
-	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION)
-	HideUIPanel(GameMenuFrame)
-	options:Show()
-end
-
-local button = CreateFrame("Button", "ShestakUI_GameMenuButton", GameMenuFrame, "MainMenuFrameButtonTemplate")
-button:SetScript("OnClick", openGUI)
-button:SetSize(150, 28)
-button:SetText("ShestakUI")
-GameMenuFrame.ShestakUI = button
-
-local function PositionGameMenuButton()
-	if not ShestakUI then return end
-
-	for button in GameMenuFrame.buttonPool:EnumerateActive() do
-		GameMenuFrame.ShestakUI:SetPoint("TOPLEFT", GameMenuFrame, "TOPLEFT", 28, -30)
-
-		local point, anchor, point2, x, y = button:GetPoint()
-		button:SetPoint(point, anchor, point2, x, y - 30)
-
-		-- Replace EditMode with our moving system
-		local text = button:GetText()
-		if text and text == HUD_EDIT_MODE_MENU then
-			button:SetScript("OnClick", function()
-				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION)
-				if IsModifierKeyDown() then
-					ShowUIPanel(_G.EditModeManagerFrame)
-				else
-					SlashCmdList.MOVING()
-				end
-				HideUIPanel(GameMenuFrame)
-			end)
-		end
-
-		local fstring = button:GetFontString()
-		fstring:SetFont(C.media.normal_font, 14)
-	end
-
-	GameMenuFrame:SetHeight(GameMenuFrame:GetHeight() + 14)
-end
-
-hooksecurefunc(GameMenuFrame, "Layout", PositionGameMenuButton)
+-- Leave the native Esc menu and its pooled button callbacks to Blizzard.
+-- ShestakUI settings remain available through /cfg and movers through /moveui.
