@@ -231,8 +231,12 @@ C["filger_spells"] = {
 			{spellID = 24975, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
 			{spellID = 24976, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
 			{spellID = 24977, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
-			-- Lacerate [Season of Discovery]
-			{spellID = 414644, unitID = "target", caster = "player", filter = "DEBUFF"},
+			-- Lacerate ranks 1–5 [Forever]
+			{spellID = 1328617, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
+			{spellID = 1328616, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
+			{spellID = 414644, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
+			{spellID = 1235826, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
+			{spellID = 1235827, unitID = "target", caster = "player", filter = "DEBUFF", absID = true},
 			-- Mangle (Bear) [Season of Discovery]
 			{spellID = 407995, unitID = "target", caster = "all", filter = "DEBUFF"},
 			-- Mangle (Cat) [Season of Discovery]
