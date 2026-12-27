@@ -10,6 +10,7 @@ AuroraSkin:SetScript("OnEvent", function()
 	local F = unpack(Aurora)
 
 	local buttons = {
+		"GameMenuButtonSettingsUI",
 		"BaudErrorFrameClearButton",
 		"BaudErrorFrameCloseButton",
 		"RaidUtilityConvertButton",
