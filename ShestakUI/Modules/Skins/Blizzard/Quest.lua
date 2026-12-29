@@ -42,18 +42,12 @@ local function LoadSkin()
 
 	for i = 1, 6 do
 		local button = _G["QuestProgressItem"..i]
-		local texture = _G["QuestProgressItem"..i.."IconTexture"]
+		local icon = _G["QuestProgressItem"..i.."IconTexture"]
 
 		if button.NameFrame then button.NameFrame:Hide() end
 		button.Name:SetFont(C.media.normal_font, 12, "")
 
-		button:CreateBackdrop("Default")
-		button.backdrop:ClearAllPoints()
-		button.backdrop:SetPoint("TOPLEFT", texture, -2, 2)
-		button.backdrop:SetPoint("BOTTOMRIGHT", texture, 2, -2)
-
-		texture:SetTexCoord(0.1, 0.9, 0.1, 0.9)
-		T.ResetTexCoord(texture)
+		icon:SkinIcon()
 	end
 
 	hooksecurefunc("QuestFrameProgressItems_Update", function()
@@ -150,12 +144,7 @@ local function LoadSkin()
 		end
 		if button.IconBorder then button.IconBorder:SetAlpha(0) end
 		if button.IconOverlay then button.IconOverlay:SetAlpha(0) end -- decor
-		button.Icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
-		T.ResetTexCoord(button.Icon)
-		button:CreateBackdrop("Default")
-		button.backdrop:ClearAllPoints()
-		button.backdrop:SetPoint("TOPLEFT", button.Icon, -2, 2)
-		button.backdrop:SetPoint("BOTTOMRIGHT", button.Icon, 2, -2)
+		button.Icon:SkinIcon()
 		if mapReward then
 			button.Icon:SetSize(26, 26)
 		end
@@ -168,12 +157,7 @@ local function LoadSkin()
 		_G[name.."NameFrame"]:Hide()
 		_G[name.."SpellBorder"]:Hide()
 
-		icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
-
-		button:CreateBackdrop("Default")
-		button.backdrop:ClearAllPoints()
-		button.backdrop:SetPoint("TOPLEFT", icon, -2, 2)
-		button.backdrop:SetPoint("BOTTOMRIGHT", icon, 2, -2)
+		icon:SkinIcon()
 	end
 
 	SkinRewardSpell(QuestInfoSpellObjectiveFrame)
@@ -463,7 +447,7 @@ local function LoadSkin()
 			if button.ButtonText and not button.IsSkinned then
 				button:StripTextures()
 				button:CreateBackdrop("Overlay")
-				button.backdrop.overlay:SetVertexColor(0.13, 0.13, 0.13, 1)
+				button.backdrop.overlay:SetVertexColor(unpack(C.media.overlay2_color))
 				button:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.2)
 				button.ButtonText:SetFont(C.media.normal_font, 16)
 				button.IsSkinned = true
@@ -488,7 +472,7 @@ local function LoadSkin()
 			if header.CollapseButton and not header.CollapseButton.styled then
 				header:StripTextures()
 				header:CreateBackdrop("Overlay")
-				header.backdrop.overlay:SetVertexColor(0.13, 0.13, 0.13, 1)
+				header.backdrop.overlay:SetVertexColor(unpack(C.media.overlay2_color))
 				header.backdrop:SetPoint("TOPLEFT", header.Background, -4, 0)
 				header.backdrop:SetPoint("BOTTOMRIGHT", header.Background, 0, 0)
 				header.Highlight:SetColorTexture(1, 1, 1, 0.2)

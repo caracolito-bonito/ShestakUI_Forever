@@ -23,6 +23,8 @@ C["media"] = {
 	["classborder_color"] = {T.color.r, T.color.g, T.color.b, 1},					-- Color for class borders
 	["border_color"] = {0.37, 0.3, 0.3, 1},		-- Color for borders
 	["backdrop_color"] = {0, 0, 0, 1},			-- Color for borders backdrop
+	["overlay_color"] = {0.1, 0.1, 0.1, 1},		-- Color for overlay backdrop
+	["overlay2_color"] = {.13, .13, .13, 1},	-- Color for overlay backdrop with buttons
 	["backdrop_alpha"] = 0.7,					-- Alpha for transparent backdrop
 }
 
@@ -160,6 +162,7 @@ C["raidframe"] = {
 	["show_pet"] = true,						-- Show pet frames
 	["solo_mode"] = false,						-- Show player frame always
 	["player_in_party"] = true,					-- Show player frame in party
+	["raid_pets"] = false,						-- Show raid pets
 	["raid_tanks"] = true,						-- Show raid tanks
 	["raid_tanks_tt"] = false,					-- Show raid tanks target target
 	["raid_groups"] = 5,						-- Number of groups in raid

@@ -1,4 +1,4 @@
-﻿local T, C, L = unpack(ShestakUI)
+local T, C, L = unpack(ShestakUI)
 
 local backdropr, backdropg, backdropb, backdropa = unpack(C.media.backdrop_color)
 local borderr, borderg, borderb, bordera = unpack(C.media.border_color)
@@ -75,7 +75,7 @@ local function CreateOverlay(f)
 	local overlay = f:CreateTexture("$parentOverlay", "BORDER")
 	overlay:SetInside()
 	overlay:SetTexture(C.media.blank)
-	overlay:SetVertexColor(0.1, 0.1, 0.1, 1)
+	overlay:SetVertexColor(unpack(C.media.overlay_color))
 	f.overlay = overlay
 end
 
@@ -331,7 +331,7 @@ end
 T.SetOriginalBackdrop = function(self)
 	self:SetBackdropBorderColor(unpack(C.media.border_color))
 	if self.overlay then
-		self.overlay:SetVertexColor(0.1, 0.1, 0.1, 1)
+		self.overlay:SetVertexColor(unpack(C.media.overlay_color))
 	end
 	if self.colorText == "Text" then
 		self.Text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
@@ -1139,7 +1139,7 @@ function T.SkinExpandOrCollapse(f)
 	f:HookScript("OnLeave", function(self)
 		self.bg:SetBackdropBorderColor(unpack(C.media.border_color))
 		if self.bg.overlay then
-			self.bg.overlay:SetVertexColor(0.1, 0.1, 0.1, 1)
+			self.bg.overlay:SetVertexColor(unpack(C.media.overlay_color))
 		end
 	end)
 end
@@ -1381,8 +1381,8 @@ end
 
 function T.ReplaceIconString(frame, text, iconSize)
 	if not text then text = frame:GetText() end
-	if not text or text == "" then return end
-	if not iconSize then iconSize = 14 end
+	if T.IsSecretValue(text) or not text or text == "" then return end
+	if not iconSize then iconSize = 15 end
 
 	local newText, count = gsub(text, "|T([^:]-):[%d+:]+|t", "|T%1:"..iconSize..":"..iconSize..":0:0:64:64:5:59:5:59|t")
 	if count > 0 then frame:SetFormattedText("%s", newText) end
@@ -1456,6 +1456,37 @@ function T.SkinCooldown(cooldown, name)
 	cooldown.text = text
 
 	cooldown.styled = true
+end
+
+----------------------------------------------------------------------------------------
+--	Font object
+----------------------------------------------------------------------------------------
+do
+	local font, size, flags = C.font.nameplates_font, C.font.nameplates_font_size, C.font.nameplates_font_style
+	local asianFlags = flags == "MONOCHROMEOUTLINE" and "OUTLINE" or flags
+	local font = CreateFontFamily("ShestakUI_NameplateFont", {
+		{alphabet = "roman", file = font, height = size, flags = flags},
+		{alphabet = "russian", file = font, height = size, flags = flags},
+		{alphabet = "korean", file = "Fonts\\2002.ttf", height = size, flags = asianFlags},
+		{alphabet = "simplifiedchinese", file = "Fonts\\ARKai_T.ttf", height = size, flags = asianFlags},
+		{alphabet = "traditionalchinese", file = "Fonts\\bLEI00D.ttf", height = size, flags = asianFlags},
+	})
+
+	font:SetShadowOffset(C.font.nameplates_font_shadow and 1 or 0, C.font.nameplates_font_shadow and -1 or 0)
+end
+
+do
+	local font, size, flags = C.font.unit_frames_font, C.font.unit_frames_font_size, C.font.unit_frames_font_style
+	local asianFlags = flags == "MONOCHROMEOUTLINE" and "OUTLINE" or flags
+	local font = CreateFontFamily("ShestakUI_UnitFrameFont", {
+		{alphabet = "roman", file = font, height = size, flags = flags},
+		{alphabet = "russian", file = font, height = size, flags = flags},
+		{alphabet = "korean", file = "Fonts\\2002.ttf", height = size, flags = asianFlags},
+		{alphabet = "simplifiedchinese", file = "Fonts\\ARKai_T.ttf", height = size, flags = asianFlags},
+		{alphabet = "traditionalchinese", file = "Fonts\\bLEI00D.ttf", height = size, flags = asianFlags},
+	})
+
+	font:SetShadowOffset(C.font.unit_frames_font_shadow and 1 or 0, C.font.unit_frames_font_shadow and -1 or 0)
 end
 
 local LoadBlizzardSkin = CreateFrame("Frame")

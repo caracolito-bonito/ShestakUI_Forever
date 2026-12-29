@@ -31,6 +31,13 @@ local function LoadSkin()
 		buttons[i]:SkinButton()
 	end
 
+	-- Move down, Blizzard's position overlaps the bottom of the list
+	LFGBrowseFrame.SendMessageButton:SetMovePoint(nil, -9)
+	LFGBrowseFrame.GroupInviteButton:SetMovePoint(nil, -9)
+	-- Same for the Listing tab, so the bottom buttons line up on both tabs
+	LFGListingFrame.BackButton:SetMovePoint(nil, -9)
+	LFGListingFrame.PostButton:SetMovePoint(nil, -9)
+
 	local checkButtons = {
 		LFGListingFrameSoloRoleButtonsRoleButtonTank,
 		LFGListingFrameSoloRoleButtonsRoleButtonHealer,
