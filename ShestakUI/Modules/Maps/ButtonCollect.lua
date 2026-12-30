@@ -23,6 +23,18 @@ local texList = {
 }
 
 local function SkinButton(f)
+	if f == WuberMinimapButton then
+		-- Wuber uses atlas coordinates and child frames for the portal, badges and pulses.
+		-- Scale them together instead of cropping the atlas like a regular icon.
+		f:SetScale(20.8 / 32)
+		if f.shadow then f.shadow:Hide() end
+		if f.face then f.face:SetSize(26, 26) end
+		if f.portal then f.portal:SetScale(26 / 32) end
+		if f.hover then f.hover:SetSize(30, 30) end
+		f:SetTemplate("ClassColor")
+		return
+	end
+
 	f:SetPushedTexture(0)
 	f:SetHighlightTexture(0)
 	f:SetDisabledTexture(0)
@@ -83,7 +95,7 @@ end
 local function skinButton()
 	for _, child in ipairs({Minimap:GetChildren()}) do
 		if not BlackList[child:GetName()] then
-			if child:GetObjectType() == "Button" and child:GetNumRegions() >= 3 and child:IsShown() then
+			if child:GetObjectType() == "Button" and (child == WuberMinimapButton or child:GetNumRegions() >= 3) and child:IsShown() then
 				child:SetParent(collectFrame)
 				tinsert(buttons, child)
 			end
